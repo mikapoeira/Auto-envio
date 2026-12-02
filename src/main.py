@@ -6,6 +6,17 @@ from matcher import processar_triagem_pendentes
 from applier import processar_candidaturas_aprovadas
 
 
+PALAVRAS_CHAVE = [
+    "desenvolvedor",
+    "python",
+    "php",
+    "wordpress",
+    "sistemas",
+    "suporte técnico",
+    "assistente ti",
+]
+
+
 def reabilitar_vagas_descartadas() -> None:
     """Retorna vagas com status 'descartada' para 'coletada' para nova triagem."""
     with get_connection() as conn:
@@ -47,20 +58,10 @@ async def main() -> None:
         limpar_cache_e_reavaliar()
         return
 
-    palavras_chave = [
-        "desenvolvedor python junior",
-        "desenvolvedor full stack junior",
-        "desenvolvedor php",
-        "wordpress",
-        "analista de sistemas junior",
-        "assistente de ti",
-        "suporte tecnico help desk"
-    ]
+    if modo in ("tudo", "coletar", "diario"):
+        await executar_coleta(PALAVRAS_CHAVE)
 
-    if modo in ("tudo", "coletar"):
-        await executar_coleta(palavras_chave)
-
-    if modo in ("tudo", "triagem"):
+    if modo in ("tudo", "triagem", "diario"):
         await processar_triagem_pendentes()
 
     if modo in ("tudo", "aplicar"):
